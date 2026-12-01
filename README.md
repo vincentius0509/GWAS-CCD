@@ -1,6 +1,6 @@
 # GWAS of canine cognitive dysfunction scores in 7,115 Dog Aging Project dogs
 
-Analysis code for: Song Y. and Lee Y. *Shared genetic effects and low heritability of cognitive dysfunction scores in 7,115 companion dogs. Submitted to Animal Genetics.*. Submitted to Animal Genetics.
+Analysis code for: Song Y. and Lee Y. *Shared genetic effects and low heritability of cognitive dysfunction scores in 7,115 companion dogs. Submitted to Animal Genetics.*.
 
 - Data (summary statistics, gene and gene-set results, analysed dog and variant IDs): Zenodo [https://doi.org/10.5281/zenodo.24451655]
 
