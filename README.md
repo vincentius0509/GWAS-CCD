@@ -3,7 +3,7 @@
 Analysis code for: Song Y. and Lee Y. *Calcium-response genes and shared genetic effects underlie cognitive dysfunction scores in 7,115 companion dogs*. Animal Genetics ([year], [volume], [DOI]).
 
 - Data (summary statistics, gene and gene-set results, analysed dog and variant IDs): Zenodo [data DOI]
-- This code, archived: Zenodo [10.5281/zenodo.24451655]
+- This code, archived: Zenodo [code DOI]
 
 ## Data source
 
@@ -15,7 +15,7 @@ This research is based on publicly available data collected by the Dog Aging Pro
 
 ## Repository contents
 
-`01_CodeV2/` holds the 75 R and shell scripts of the analysis. Script numbers follow the order in which the scripts were run (`07-2` runs after `07-1`; R and shell scripts share one sequence). Each script reads the outputs of earlier steps from the results directory and writes its own outputs there with its step number as a prefix (for example, `04-5_gwas/`, `06-5_gsa_all.csv.gz`).
+`scripts/` holds the 77 R and shell scripts of the analysis. Script numbers follow the order in which the scripts were run (`07-2` runs after `07-1`; R and shell scripts share one sequence). Each script reads the outputs of earlier steps from the results directory and writes its own outputs there with its step number as a prefix (for example, `04-5_gwas/`, `06-5_gsa_all.csv.gz`).
 
 Not included:
 
@@ -139,8 +139,8 @@ Comments were written in Korean during the analysis and have been removed; each 
 | `08-2_ancestry_test.R` | Variance in CSLB explained by breed ancestry (REML, LRT) | Table S9 |
 | `09-1_size_pgs.R` | Body-size polygenic score from published body-size markers (Plassais et al. 2019) | Table S9 |
 | `09-2_size_age.R` | Tests body-size polygenic score x age in a GREML mixed model | Table S9 |
-| `10-1_chrx_qc.R` | X-chromosome genotype QC and X-specific GRM | Table S9 |
-| `10-2_chrx_test.R` | X-chromosome variance test (not testable: almost no heterozygous females after imputation) | Table S9 |
+| `10-1_chrx_qc.R` | X-chromosome genotype QC (sex from DAP genetic sex, as in 01-1) and X-specific GRM | Table S9 |
+| `10-2_chrx_test.R` | X-chromosome variance (GREML with autosomal and X GRMs) and X association scan | Table S9 |
 | `10-3_depth_counts.sh` | Aligns DAP raw reads (SRA PRJNA800779) and counts reads in 10 kb bins | Table S9 |
 | `10-4_depth_test.R` | mtDNA copy number and Y-chromosome dosage from read depth, and their association with CSLB | Table S9 |
 | `11-1_pheno_purify.R` | Flags dogs with a sensory or neurological diagnosis before the CSLB survey | Table S9 |
@@ -178,6 +178,8 @@ Comments were written in Korean during the analysis and have been removed; each 
 | `14-9_cfa38_breed_check.R` | Same checks for the CFA38 locus | Table S7 |
 | `14-11_supp_tables.R` | Assembles Supplementary Tables S1-S10 into a Word file (pandoc) | Tables S1-S10 |
 | `14-12_zenodo_data.R` | Builds the Zenodo data folder (summary statistics, gene and gene-set results, dog and variant IDs) | Data availability |
+| `14-13_callrate_by_group.R` | Per-dog genotype call rate by ancestry group and by purebred-like vs. mixed-like dogs (imputation confidence); CSLB score distribution | Table S2b; Appendix S1.1, S1.3 |
+| `14-14_geneset_q_tables.R` | Multiple-testing tables for gene sets: BH q of the 14 prespecified sets in each model; top 10 genome-wide sets with q, Bonferroni and permutation family-wise p | Table S3c, d |
 
 ## Paper items and the scripts that produce them
 
@@ -191,8 +193,8 @@ Comments were written in Korean during the analysis and have been removed; each 
 | Fig. S2 (CSLB test–retest, AUC) | 06-7 |
 | Fig. S3 (leave-one-gene-out, cumulative removal) | 13-12 |
 | Table S1 (breed composition) | 00_datacheck, 14-11 |
-| Table S2 (genotype QC) | 01-1 to 03-3 |
-| Table S3 (prespecified gene sets) | 06-4, 06-5, 13-7 |
+| Table S2 (genotype QC; b, call rate by group) | 01-1 to 03-3; 14-13 |
+| Table S3 (prespecified gene sets) | 06-4, 06-5, 13-7; 14-14 |
 | Table S4 (SNP heritability, G × age) | 06-6, 06-8 |
 | Table S5 (lead loci, cross-stratum consistency) | 05-4, 06-2, 13-1 |
 | Table S6 (older-dog analyses) | 05-4, 13-7, 13-9, 13-10, 14-5 |
