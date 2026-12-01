@@ -1,4 +1,4 @@
-# 10-1_chrx_qc.R - X-chromosome genotype QC and X-specific GRM. See README.md.
+# 10-1_chrx_qc.R - X-chromosome genotype QC (sex from DAP genetic sex) and X-specific GRM. See README.md.
 library(data.table)
 options(width = 220)
 
@@ -13,7 +13,16 @@ gcta <- "/data/00_tools/gcta-1.95.4/gcta-1.95.4-linux-x86_64/gcta64"
 n_cores <- as.integer(Sys.getenv("N_CORES", "32"))
 raw_b <- file.path(base_dir, "GeneticData/v2023/DogAgingProject_GeneticData_CuratedRelease_2023_ed")
 id_f <- file.path(in_dir, "04-1_grm", "grm_all.grm.id")
-for (f in c(plink2, gcta, paste0(raw_b, c(".bed", ".bim", ".fam")), id_f)) if (!file.exists(f)) stop("파일 없음: ", f)
+sex_f <- file.path(in_dir, "01-1_sex_update.txt")
+for (f in c(plink2, gcta, paste0(raw_b, c(".bed", ".bim", ".fam")), id_f, sex_f)) if (!file.exists(f)) stop("파일 없음: ", f)
+sx <- fread(sex_f, header = FALSE, col.names = c("FID", "IID", "SEX"), colClasses = c("character", "character", "integer"))
+stopifnot(all(sx$SEX %in% 1:2))
+fam_ok <- function(f) { if (!file.exists(f)) return(TRUE)
+  d <- fread(f, header = FALSE, colClasses = list(character = 1:2)); m <- merge(d[, .(IID = V2, s = V5)], sx, by = "IID")
+  nrow(m) == nrow(d) && all(m$s == m$SEX) }
+old_fam <- c(file.path(work_dir, c("x0.fam", "x1.fam")), paste0(out_prefix, "_chrX.fam"))
+bad <- old_fam[!vapply(old_fam, fam_ok, logical(1))]
+if (length(bad)) stop("성별을 고치기 전 출력이 남아 있음: ", paste(bad, collapse = ", "), "\n  헤더의 '재실행 전' 명령으로 옮긴 뒤 다시 실행")
 dir.create(work_dir, showWarnings = FALSE, recursive = TRUE)
 par_end <- 6650000; geno_max <- 0.05; maf_min <- 0.01; hwe_p <- 1e-6
 p2 <- function(args, log) { system2(plink2, c("--dog", "--threads", n_cores, args), stdout = log, stderr = log); invisible(0) }
@@ -24,7 +33,8 @@ kf <- file.path(work_dir, "keep.txt"); fwrite(ids, kf, sep = " ", col.names = FA
 rng <- if (test_mode) c("--from-bp", "50000000", "--to-bp", "60000000") else c("--from-bp", as.character(par_end + 1), "--to-bp", "200000000")
 
 x0 <- file.path(work_dir, "x0")
-if (!file.exists(paste0(x0, ".bed"))) p2(c("--bfile", raw_b, "--chr", "X", rng, "--keep", kf, "--make-bed", "--out", x0), paste0(x0, ".stdout"))
+if (!file.exists(paste0(x0, ".bed"))) p2(c("--bfile", raw_b, "--chr", "X", rng, "--keep", kf, "--update-sex", sex_f, "--make-bed", "--out", x0), paste0(x0, ".stdout"))
+if (!fam_ok(paste0(x0, ".fam"))) stop("x0.fam 성별이 sex_meta와 다름: ", x0, ".stdout 확인")
 fam <- fread(paste0(x0, ".fam"), header = FALSE); n_m <- sum(fam$V5 == 1); n_f <- sum(fam$V5 == 2)
 bim0 <- fread(paste0(x0, ".bim"), header = FALSE)
 cat(sprintf("X (PAR 제외%s): SNP %s개, 개 %d마리 (수컷 %d · 암컷 %d)\n", if (test_mode) ", 시험 50 ~ 60 Mb" else "", format(nrow(bim0), big.mark = ","), nrow(fam), n_m, n_f))

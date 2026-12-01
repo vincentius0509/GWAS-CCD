@@ -1,4 +1,4 @@
-# 10-2_chrx_test.R - X-chromosome variance test (not testable: almost no heterozygous females after imputation). See README.md.
+# 10-2_chrx_test.R - X-chromosome variance (GREML with autosomal and X GRMs) and X association scan. See README.md.
 library(data.table)
 library(ggplot2)
 options(width = 220)
@@ -21,6 +21,9 @@ sets <- list(all = c(pheno = file.path(in_dir, "04-2_pheno.txt"), qcovar = file.
              sex_m = inp("sex_m"), sex_f = inp("sex_f"), age8 = inp("age8"))
 for (f in c(paste0(xbf, ".bed"), paste0(grmx, ".grm.bin"), gcta, paste0(grm_a, ".grm.bin"), na.omit(unlist(sets)))) if (!file.exists(f)) stop("파일 없음: ", f)
 dir.create(work_dir, showWarnings = FALSE, recursive = TRUE); dir.create(pic_dir, showWarnings = FALSE, recursive = TRUE)
+stale <- list.files(work_dir, pattern = "\\.(hsq|mlma)$", full.names = TRUE)
+stale <- stale[file.mtime(stale) < file.mtime(paste0(xbf, ".fam"))]
+if (length(stale)) stop("10-1 출력보다 오래된 결과가 남아 있음 (", length(stale), "개, 예: ", basename(stale[1]), ")\n  ", work_dir, "를 옮긴 뒤 다시 실행")
 xid <- fread(paste0(grmx, ".grm.id"), header = FALSE, colClasses = "character")
 xbf39 <- file.path(work_dir, "chrX_as39")
 if (!file.exists(paste0(xbf39, ".bim"))) {
@@ -73,7 +76,8 @@ if (nrow(pd)) {
 P <- if (nrow(gr)) gr[model == "P_all_autoX"] else data.table(h2_X = NA_real_, se_X = NA_real_, p_X = NA_real_)
 if (!nrow(P)) P <- data.table(h2_X = NA_real_, se_X = NA_real_, p_X = NA_real_)
 xq <- if (file.exists(qual_f)) fread(qual_f) else data.table(x_quality_ok = NA, female_het_O_over_E = NA)
-H7 <- if (isFALSE(xq$x_quality_ok)) NA else isTRUE(P$p_X < 0.05)
+greml_fail <- is.na(P$p_X)
+H7 <- if (isFALSE(xq$x_quality_ok) || greml_fail) NA else isTRUE(P$p_X < 0.05)
 f3 <- function(d) { d <- copy(d); for (j in names(d)) if (is.numeric(d[[j]]) && !is.integer(d[[j]])) set(d, j = j, value = signif(d[[j]], 3)); d }
 sink(paste0(out_prefix, "_summary.txt"), split = TRUE)
 cat("10-2 가설 H7: X 염색체와 CSLB (2026-11-13 추가, 판정 규칙은 실행 전 헤더에 고정)\n"); if (test_mode) cat("*** TEST=1 시험. 해석하지 말 것 ***\n")
@@ -83,7 +87,7 @@ cat(sprintf("\n■ 성별 효과 차이 (수컷 · 암컷 중 하나에서 p < 1
 if (nrow(het)) print(f3(head(het, 10)))
 cat(sprintf("\n■ X 유전형 품질 (10-1): 암컷 관측/기대 이형접합 비 %.3g, x_quality_ok = %s\n", xq$female_het_O_over_E, xq$x_quality_ok))
 cat(sprintf("■ 판정 (주 검정 P_all_autoX): V(X)/Vp %.3g ± %.3g, LRT p %.3g → %s\n", P$h2_X, P$se_X, P$p_X,
-            if (is.na(H7)) "H7 검정 불가 (자료 품질: 원본 X에 암컷 이형접합이 거의 없음). 위 결과는 탐색용 참고" else if (H7) "H7 지지 (Holm 보정 전)" else "H7 지지 안 됨"))
+            if (is.na(H7) && greml_fail && !isFALSE(xq$x_quality_ok)) "H7 추정 불가 (GREML 수렴 실패). 위 결과는 탐색용 참고" else if (is.na(H7)) "H7 검정 불가 (자료 품질: 암컷 이형접합이 거의 없음). 위 결과는 탐색용 참고" else if (H7) "H7 지지 (Holm 보정 전)" else "H7 지지 안 됨"))
 sink()
 cat(sprintf("저장: %s_greml.csv · _mlma_summary.csv · _sex_het.csv · _summary.txt / 그림 %s_manhattan.png\n", out_prefix, pic_prefix))
 
