@@ -1,6 +1,6 @@
 # GWAS of canine cognitive dysfunction scores in 7,115 Dog Aging Project dogs
 
-Analysis code for: Song Y. and Lee Y. *Shared genetic effects and low heritability of cognitive dysfunction scores in 7,115 companion dogs. Submitted to Animal Genetics.*. Animal Genetics ([year], [volume], [DOI]).
+Analysis code for: Song Y. and Lee Y. *Shared genetic effects and low heritability of cognitive dysfunction scores in 7,115 companion dogs. Submitted to Animal Genetics.*. Submitted to Animal Genetics.
 
 - Data (summary statistics, gene and gene-set results, analysed dog and variant IDs): Zenodo [https://doi.org/10.5281/zenodo.24451655]
 
@@ -14,7 +14,7 @@ This research is based on publicly available data collected by the Dog Aging Pro
 
 ## Repository contents
 
-`scripts/` holds the 77 R and shell scripts of the analysis. Script numbers follow the order in which the scripts were run (`07-2` runs after `07-1`; R and shell scripts share one sequence). Each script reads the outputs of earlier steps from the results directory and writes its own outputs there with its step number as a prefix (for example, `04-5_gwas/`, `06-5_gsa_all.csv.gz`).
+`01_CodeV2/` holds the 77 R and shell scripts of the analysis. Script numbers follow the order in which the scripts were run (`07-2` runs after `07-1`; R and shell scripts share one sequence). Each script reads the outputs of earlier steps from the results directory and writes its own outputs there with its step number as a prefix (for example, `04-5_gwas/`, `06-5_gsa_all.csv.gz`). `00_CodeV1/` holds the code of an earlier analysis of the 2022 release (previous submission); it is not used in this manuscript.
 
 Not included:
 
@@ -44,7 +44,7 @@ Comments were written in Korean during the analysis and have been removed; each 
 - **Paths.** Paths are written for the original server: the project directory `/data/02_ByProject/DogAgingProject` and the tool directory `/data/00_tools`. Replace them with your own locations, for example:
 
   ```bash
-  sed -i 's#/data/02_ByProject/DogAgingProject#/path/to/project#g; s#/data/00_tools#/path/to/tools#g' scripts/*
+  sed -i 's#/data/02_ByProject/DogAgingProject#/path/to/project#g; s#/data/00_tools#/path/to/tools#g' 01_CodeV2/*
   ```
 
 - **Inputs from the Dog Aging Project:** genotype files (PLINK format) with metadata, genetic ancestry proportions, the 2023 codebook, and the survey tables used in `00_datacheck.R` (CSLB, Health and Life Experience Survey, Annual Follow-Up Survey, Brain Health Study enrolment).
